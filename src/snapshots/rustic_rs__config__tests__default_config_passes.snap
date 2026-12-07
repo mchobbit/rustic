@@ -114,6 +114,7 @@ RusticConfig {
         stdin_command: None,
         as_path: None,
         no_scan: false,
+        add_files: [],
         json: false,
         long: false,
         init: false,

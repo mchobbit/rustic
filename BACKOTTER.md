@@ -410,6 +410,14 @@ defaults stay stock rustic's, and BackOtter passes the options:
   came from another file system). Casefolding a file system could change
   but didn't (a directory with entries) and every flag a node has that
   couldn't be set still warn. Nothing changed in rustic itself.
+- `backup --add-file PATH=FILE` (repeatable; config `add-files =
+  ["PATH=FILE", ...]`): rustic_core's `BackupOptions::add_files`, which
+  puts the regular file FILE, read from outside the backed-up paths, at
+  PATH in the snapshot, with FILE's own metadata (rustic_core's
+  BACKOTTER.md says the rules). BackOtter's backup off Linux adds its
+  `/.bko-holt/system.json` and LUKS2 headers with it. Refused with
+  `--ls`, which lists only the walk. Unreleased: waits for the next
+  release round (0.12.0+backotter.5 with rustic_core 0.14.0+backotter.5).
 
 ## Building
 

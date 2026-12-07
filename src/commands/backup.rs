@@ -27,10 +27,10 @@ use log::{debug, error, info, warn};
 use rustic_backend::OpenDALBackend;
 use rustic_core::{ChildStdoutSource, Excludes, LocalSource, ReadSource, StdinSource, StringList};
 use serde::{Deserialize, Serialize};
-use serde_with::serde_as;
+use serde_with::{DisplayFromStr, serde_as};
 
 use rustic_core::{
-    BackupOptions, CommandInput, ConfigOptions, KeyOptions, LocalSourceFilterOptions,
+    AddFile, BackupOptions, CommandInput, ConfigOptions, KeyOptions, LocalSourceFilterOptions,
     LocalSourceSaveOptions, ParentOptions, PathList, SnapshotOptions,
     repofile::{SnapshotFile, SnapshotId},
 };
@@ -96,6 +96,16 @@ pub struct BackupCmd {
     #[clap(long)]
     #[merge(strategy=conflate::bool::overwrite_false)]
     pub no_scan: bool,
+
+    /// BackOtter: add the regular file FILE, read from outside the backed-up
+    /// paths, at PATH in the snapshot, with FILE's own metadata (can be
+    /// specified multiple times). PATH must be below the snapshot's path
+    /// (after --as-path) and not in the backup; missing directories on its
+    /// way are made with mode 0700. Not with stdin or --ls.
+    #[clap(long = "add-file", value_name = "PATH=FILE")]
+    #[serde_as(as = "Vec<DisplayFromStr>")]
+    #[merge(strategy=conflate::vec::append)]
+    add_files: Vec<AddFile>,
 
     /// Output generated snapshot in json format
     #[clap(long)]
@@ -445,6 +455,10 @@ impl BackupCmd {
         <R as ReadSource>::Open: Send,
         <R as ReadSource>::Iter: Send,
     {
+        // BackOtter: --ls lists the walk only.
+        if ls && !opts.add_files.is_empty() {
+            bail!("--ls doesn't list what --add-file adds: give one or the other");
+        }
         if ls {
             let lister = LsCmd {
                 long: true,
@@ -502,6 +516,7 @@ impl BackupCmd {
             .excludes(self.excludes)
             .ignore_filter_opts(self.ignore_filter_opts)
             .no_scan(self.no_scan)
+            .add_files(self.add_files)
             .dry_run(config.global.dry_run);
 
         let mut snap = self.snap_opts.to_snapshot()?;
