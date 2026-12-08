@@ -410,14 +410,17 @@ defaults stay stock rustic's, and BackOtter passes the options:
   came from another file system). Casefolding a file system could change
   but didn't (a directory with entries) and every flag a node has that
   couldn't be set still warn. Nothing changed in rustic itself.
-- `backup --add-file PATH=FILE` (repeatable; config `add-files =
+- Since 0.12.0+backotter.5 (rustic_core 0.14.0+backotter.5):
+  `backup --add-file PATH=FILE` (repeatable; config `add-files =
   ["PATH=FILE", ...]`): rustic_core's `BackupOptions::add_files`, which
   puts the regular file FILE, read from outside the backed-up paths, at
   PATH in the snapshot, with FILE's own metadata (rustic_core's
   BACKOTTER.md says the rules). BackOtter's backup off Linux adds its
   `/.bko-holt/system.json` and LUKS2 headers with it. Refused with
-  `--ls`, which lists only the walk. Unreleased: waits for the next
-  release round (0.12.0+backotter.5 with rustic_core 0.14.0+backotter.5).
+  `--ls`, which lists only the walk. And a restore hashes each blob's
+  contents, from a pack or from a matched existing file, before it writes
+  them: a blob whose contents aren't its id's is written to none of its
+  files, which fail. The repository format is unchanged.
 
 ## Building
 
@@ -425,7 +428,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.4) and rustic_core's walkdir (see
+names (`bko_core`, now 0.14.0+backotter.5) and rustic_core's walkdir (see
 BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml takes both from
 rustic_core's `backotter` branch, and Cargo.lock pins a commit of it. After
 rustic_core's `backotter` branch moves:
@@ -441,7 +444,7 @@ rustic_core's `backotter` branch moves:
 2. Check `git diff Cargo.lock`: only rustic-rs's version and the
    rustic_core and walkdir entries should change. Revert anything else
    cargo re-resolved (windows-sys and getrandom, for each of
-   0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .4),
+   0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .5),
    and check that `cargo metadata --locked` takes the lock.
 3. Commit Cargo.lock.
 4. When rustic_core's version changes, change `bko_core` in
