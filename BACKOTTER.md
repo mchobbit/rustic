@@ -421,6 +421,15 @@ defaults stay stock rustic's, and BackOtter passes the options:
   contents, from a pack or from a matched existing file, before it writes
   them: a blob whose contents aren't its id's is written to none of its
   files, which fail. The repository format is unchanged.
+- Since 0.12.0+backotter.6 (rustic_core 0.14.0+backotter.6): the mx25
+  hidden holes. On Linux and Android a regular file whose blocks cover
+  its size (ext4 counts a file's extent-tree blocks in them) is marked
+  `unix.sparse` when `SEEK_HOLE` finds a hole before its end and `FIEMAP`
+  a gap between its extents (unwritten extents count as allocated, so a
+  preallocated file has none), and a restore over an existing file fills
+  such holes too; by the rule BackOtter's restic follows too
+  (rustic_core's BACKOTTER.md, `unix.sparse`). The repository format is
+  unchanged. Nothing changed in rustic itself.
 
 ## Building
 
@@ -428,7 +437,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.5) and rustic_core's walkdir (see
+names (`bko_core`, now 0.14.0+backotter.6) and rustic_core's walkdir (see
 BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml takes both from
 rustic_core's `backotter` branch, and Cargo.lock pins a commit of it. After
 rustic_core's `backotter` branch moves:
@@ -444,7 +453,7 @@ rustic_core's `backotter` branch moves:
 2. Check `git diff Cargo.lock`: only rustic-rs's version and the
    rustic_core and walkdir entries should change. Revert anything else
    cargo re-resolved (windows-sys and getrandom, for each of
-   0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .5),
+   0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .6),
    and check that `cargo metadata --locked` takes the lock.
 3. Commit Cargo.lock.
 4. When rustic_core's version changes, change `bko_core` in
