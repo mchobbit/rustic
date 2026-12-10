@@ -437,6 +437,11 @@ defaults stay stock rustic's, and BackOtter passes the options:
   waits for a txg sync) nor `FIEMAP`, and has no holes, at backup and at a
   restore over it, as BackOtter's restic (`noFiemapFS`); `FIEMAP` is asked
   again on `EINTR`. Nodes are as in .6. Nothing changed in rustic itself.
+- Since 0.12.0+backotter.8 (rustic_core 0.14.0+backotter.8): a file
+  whose data can't be read is reported by its own path (`error: archival
+  /usr/bin/ld.gold: ...`), not by the directory it is in, as an open error
+  already was. Nodes and the repository format are as in .7. Nothing
+  changed in rustic itself.
 
 ## Building
 
@@ -444,7 +449,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.7) and rustic_core's walkdir (see
+names (`bko_core`, now 0.14.0+backotter.8) and rustic_core's walkdir (see
 BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml takes both from
 rustic_core's `backotter` branch, and Cargo.lock pins a commit of it. After
 rustic_core's `backotter` branch moves:
