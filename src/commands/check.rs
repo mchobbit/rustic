@@ -22,6 +22,10 @@ pub(crate) struct CheckCmd {
     /// Check options
     #[clap(flatten)]
     opts: CheckOptions,
+
+    /// Snapshot to read the checked snapshots over with --read-data-new, instead of the parents their backups recorded (can be specified multiple times)
+    #[clap(long, value_name = "SNAPSHOT", requires = "read_data_new")]
+    read_data_parent: Vec<String>,
 }
 
 impl Runnable for CheckCmd {
@@ -40,6 +44,20 @@ impl Runnable for CheckCmd {
 impl CheckCmd {
     fn inner_run(&self, repo: OpenRepo) -> Result<()> {
         let snaps: Vec<SnapshotFile> = get_global_grouped_snapshots(&repo, &self.ids)?.into();
+        if self.opts.read_data_new {
+            // BackOtter: the packs each snapshot adds over its parents read in full
+            let parents = if self.read_data_parent.is_empty() {
+                None
+            } else {
+                let config = RUSTIC_APP.config();
+                Some(repo.get_snapshots_from_strs(&self.read_data_parent, |sn| {
+                    config.snapshot_filter.matches(sn)
+                })?)
+            };
+            repo.check_with_snapshots(self.opts, &snaps, parents.as_deref())?
+                .is_ok()?;
+            return Ok(());
+        }
         let trees = snaps.into_iter().map(|snap| snap.tree).collect();
         repo.check_with_trees(self.opts, trees)?.is_ok()?;
         Ok(())

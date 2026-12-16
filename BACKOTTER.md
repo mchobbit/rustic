@@ -442,6 +442,22 @@ defaults stay stock rustic's, and BackOtter passes the options:
   /usr/bin/ld.gold: ...`), not by the directory it is in, as an open error
   already was. Nodes and the repository format are as in .7. Nothing
   changed in rustic itself.
+- Since 0.12.0+backotter.9 (rustic_core 0.14.0+backotter.9): `check
+  --read-data --read-data-new` reads in full the packs each checked
+  snapshot uses that its parents don't (its trees and its files' data),
+  and lets `--read-data-subset` choose among the other packs only; the
+  parents are those its backup recorded, or the snapshots
+  `--read-data-parent SNAPSHOT` names (repeatable, for every checked
+  snapshot; needs `--read-data-new`). A parent that can't be read, or no
+  parent, means those packs are read too, never fewer (rustic_core's
+  BACKOTTER.md, `check --read-data-new`). The packs shared with a parent
+  count as read by an earlier check, so the parent should be a checked
+  snapshot: BackOtter's bko-backup reads a new snapshot back with `check
+  ID --read-data --read-data-new --read-data-parent C --read-data-subset
+  N/7`, C its newest checked snapshot (with none, `check ID
+  --read-data`), whichever parent the backup took. Without
+  `--read-data-new` `check` is as it was; the repository format is
+  unchanged.
 
 ## Building
 
@@ -449,7 +465,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.8) and rustic_core's walkdir (see
+names (`bko_core`, now 0.14.0+backotter.9) and rustic_core's walkdir (see
 BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml takes both from
 rustic_core's `backotter` branch, and Cargo.lock pins a commit of it. After
 rustic_core's `backotter` branch moves:
