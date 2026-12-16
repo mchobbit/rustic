@@ -454,13 +454,28 @@ defaults stay stock rustic's, and BackOtter passes the options:
   count as read by an earlier check, so the parent should be a checked
   snapshot, and no prune or repair should have written packs since (a
   prune's repack can put the parent's blobs and the new snapshot's in a
-  pack no check has read; BackOtter's bko-backup then reads the whole
-  repository): BackOtter's bko-backup reads a new snapshot back with `check
+  pack no check has read; BackOtter's bko-backup then reads the packs
+  it wrote, `--read-data-pack` below): BackOtter's bko-backup reads a new snapshot back with `check
   ID --read-data --read-data-new --read-data-parent C --read-data-subset
   N/7`, C its newest checked snapshot (with none, `check ID
   --read-data`), whichever parent the backup took. Without
   `--read-data-new` `check` is as it was; the repository format is
   unchanged.
+- Since 0.12.0+backotter.10 (rustic_core 0.14.0+backotter.10): `check
+  --read-data --read-data-pack PACK` (repeatable) and `--read-data-packs-from
+  FILE` (whole IDs separated by white space, `-` for standard input, so
+  thousands fit; both may be given) read in full exactly the packs named
+  and no other (rustic_core's `check_with_packs`); every other part of
+  `check` is as without them. A pack ID must be whole (64 hex digits;
+  else exit 2 on the command line, exit 1 from the file); a file that
+  names no pack is refused. A named pack the index or the repository
+  lacks fails the check by its whole ID (`pack ID: named to be read,
+  but ...`), never passed over. Both need `--read-data`, and conflict
+  with `--read-data-new` and an explicit `--read-data-subset` (exit 2).
+  BackOtter's bko-backup lists the packs before a prune and after it and
+  reads the ones it wrote with `check --read-data --read-data-packs-from
+  FILE` (backotter's `docs/design/bko-backup.md`, Run step 14). Without
+  them `check` is as it was; the repository format is unchanged.
 
 ## Building
 
@@ -468,7 +483,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.9) and rustic_core's walkdir (see
+names (`bko_core`, now 0.14.0+backotter.10) and rustic_core's walkdir (see
 BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml takes both from
 rustic_core's `backotter` branch, and Cargo.lock pins a commit of it. After
 rustic_core's `backotter` branch moves:
