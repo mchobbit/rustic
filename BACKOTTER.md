@@ -452,7 +452,10 @@ defaults stay stock rustic's, and BackOtter passes the options:
   parent, means those packs are read too, never fewer (rustic_core's
   BACKOTTER.md, `check --read-data-new`). The packs shared with a parent
   count as read by an earlier check, so the parent should be a checked
-  snapshot: BackOtter's bko-backup reads a new snapshot back with `check
+  snapshot, and no prune or repair should have written packs since (a
+  prune's repack can put the parent's blobs and the new snapshot's in a
+  pack no check has read; BackOtter's bko-backup then reads the whole
+  repository): BackOtter's bko-backup reads a new snapshot back with `check
   ID --read-data --read-data-new --read-data-parent C --read-data-subset
   N/7`, C its newest checked snapshot (with none, `check ID
   --read-data`), whichever parent the backup took. Without
