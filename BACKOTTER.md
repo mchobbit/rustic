@@ -95,8 +95,11 @@ than merged.
   for a path that is a file. The subfolder's node goes first in what
   rustic_core restores, as the destination itself, with an empty path
   (`src/commands/restore.rs`); the TUI's restore has no such option.
-- `restore` (and the TUI's) passes the snapshot's origin to rustic_core
-  (`RestoreOptions::origin`, from its program version): in a snapshot of
+- `restore` (and the TUI's) passes the snapshot to rustic_core
+  (`RestoreOptions::for_snapshot`), which takes two things from it. One
+  is when its backup began, which helps tell different hard-linked files
+  with the same inode number from one written to while the backup ran.
+  The other is its origin, from its program version: in a snapshot of
   BackOtter's restic or rustic (`+backotter`) a node's missing attributes
   were zero or absent at backup (no flags, no project ID, no holes); in a
   stock restic or rustic one they are unknown, and the restore leaves the

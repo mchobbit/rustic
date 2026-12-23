@@ -2,7 +2,8 @@ use anyhow::Result;
 use crossterm::event::{Event, KeyCode, KeyEventKind};
 use ratatui::prelude::*;
 use rustic_core::{
-    LocalDestination, LsOptions, RestoreOptions, RestorePlan, SnapshotOrigin, repofile::Node,
+    LocalDestination, LsOptions, RestoreOptions, RestorePlan,
+    repofile::{Node, SnapshotFile},
 };
 
 use crate::{
@@ -38,11 +39,11 @@ impl<'a> Restore<'a> {
         node: Node,
         source: String,
         path: &str,
-        origin: SnapshotOrigin,
+        snap: &SnapshotFile,
     ) -> Self {
-        // BackOtter: the snapshot's origin, which says what a node's missing
-        // attributes mean.
-        let opts = RestoreOptions::default().origin(origin);
+        // BackOtter: the snapshot says what a node's missing attributes
+        // mean, and when its backup began.
+        let opts = RestoreOptions::default().for_snapshot(snap);
         let title = format!("restore {source} to:");
         let popup = popup_input(title, "enter restore destination", path, 1);
         Self {

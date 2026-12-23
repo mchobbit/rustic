@@ -11,8 +11,7 @@ use log::{debug, info};
 use std::path::PathBuf;
 
 use rustic_core::{
-    LocalDestination, LsOptions, RestoreOptions, SnapshotOrigin, repofile::Metadata,
-    restore_target_is_fresh,
+    LocalDestination, LsOptions, RestoreOptions, repofile::Metadata, restore_target_is_fresh,
 };
 
 use crate::filtering::SnapshotFilter;
@@ -77,12 +76,13 @@ impl RestoreCmd {
         let config = RUSTIC_APP.config();
         let dry_run = config.global.dry_run;
 
-        // BackOtter: the snapshot itself too, whose program version says
-        // what a node's missing attributes mean (SnapshotOrigin).
+        // BackOtter: the snapshot itself too, which says what a node's
+        // missing attributes mean and when its backup began
+        // (RestoreOptions::for_snapshot).
         let (id, path) = self.snap.split_once(':').unwrap_or((&self.snap, ""));
         let snap = repo.get_snapshot_from_str(id, |sn| config.snapshot_filter.matches(sn))?;
         let node = repo.node_from_snapshot_and_path(&snap, path)?;
-        let opts = self.opts.origin(SnapshotOrigin::of(&snap));
+        let opts = self.opts.for_snapshot(&snap);
 
         // for restore, always recurse into tree
         let mut ls_opts = self.ls_opts.clone();
