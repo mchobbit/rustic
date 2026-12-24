@@ -476,6 +476,15 @@ defaults stay stock rustic's, and BackOtter passes the options:
   reads the ones it wrote with `check --read-data --read-data-packs-from
   FILE` (backotter's `docs/design/bko-backup.md`, Run step 14). Without
   them `check` is as it was; the repository format is unchanged.
+- Since 0.12.0+backotter.11 (rustic_core 0.14.0+backotter.11): the fixes
+  of the QA round of 2026-12-23 (rustic_core's BACKOTTER.md, its last
+  version). A backup on illumos keeps every ACL but the one the mode
+  gives. A restore leaves out only what can't be read of a damaged pack or
+  one cut short, and makes different files with the same device and inode
+  numbers files of their own. The snapshot's program version, this one,
+  tells a restore that its illumos ACLs are all there: the first build on
+  that rustic_core has to be of this version. The repository format is
+  unchanged. Nothing changed in rustic itself.
 
 ## Building
 

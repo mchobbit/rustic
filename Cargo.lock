@@ -5418,7 +5418,7 @@ dependencies = [
 
 [[package]]
 name = "rustic-rs"
-version = "0.12.0+backotter.10"
+version = "0.12.0+backotter.11"
 dependencies = [
  "abscissa_core",
  "anyhow",
