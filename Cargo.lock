@@ -5534,7 +5534,7 @@ checksum = "fbcebf2228827bc4b61cb54dfd84cf43aacf06ca2dfe4c014b136a0e32b876e2"
 [[package]]
 name = "rustic_core"
 version = "0.14.0+backotter.13"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#a7fac92e44d5c99adda2cbbd8af969dae680ffc7"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#05d5b75c83c7713f7fbe793b5a7485b5b057a869"
 dependencies = [
  "aes256ctr_poly1305aes",
  "backon",
@@ -7150,7 +7150,7 @@ dependencies = [
 [[package]]
 name = "walkdir"
 version = "2.5.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#a7fac92e44d5c99adda2cbbd8af969dae680ffc7"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#05d5b75c83c7713f7fbe793b5a7485b5b057a869"
 dependencies = [
  "libc",
  "same-file",
