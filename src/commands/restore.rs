@@ -6,7 +6,7 @@ use crate::{
 
 use abscissa_core::{Command, Runnable, Shutdown};
 use anyhow::{Result, bail};
-use log::{debug, info};
+use log::{debug, info, warn};
 
 use std::path::PathBuf;
 
@@ -36,8 +36,10 @@ pub(crate) struct RestoreCmd {
     opts: RestoreOptions,
 
     // BackOtter: bko-holt's btrfs snapshots, each made exact from the one
-    // before it, clone what the live tree already has.
-    /// With --exact: files whose contents the snapshot's PATH has, restored at DIR (unchanged since), are cloned from there instead of written
+    // before it, clone what the live tree already has. Its load looks for
+    // the word "compared" in this help: older builds, which lack it, clone
+    // whatever has the size. Keep it there.
+    /// With --exact: files whose contents the snapshot's PATH has, restored at DIR, are cloned from there, each clone compared with the backup, instead of written
     #[clap(long, value_name = "PATH=DIR", requires = "exact")]
     clone_from: Option<String>,
 
@@ -171,6 +173,16 @@ impl RestoreCmd {
             info!(
                 "cloning {} of file contents.",
                 bytes_size_to_string(restore_infos.cloned_size)
+            );
+        }
+        if let Some(first) = restore_infos.not_cloned.first() {
+            let files = match restore_infos.not_cloned.len() {
+                1 => "1 file,".to_string(),
+                n => format!("{n} files, the first"),
+            };
+            warn!(
+                "--clone-from: written from the backup, not cloned, as the file there has other contents or can't be read: {files} {}",
+                first.display()
             );
         }
         if restore_infos.restore_size == 0 {
