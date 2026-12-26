@@ -491,6 +491,12 @@ defaults stay stock rustic's, and BackOtter passes the options:
   written from the backup, and one warning says how many there were. The
   help says so: by its word "compared", bko-holt's load tells this build
   from an older one. The repository format is unchanged.
+- Since 0.12.0+backotter.13 (rustic_core 0.14.0+backotter.13): a restore as
+  root gets past another user's changed file in a sticky directory that
+  others may write in (`/tmp`, `/var/tmp`), which Linux refused it
+  (`fs.protected_regular`): "Permission denied", exit 1. It replaces the
+  file.
+  Nothing changed in rustic itself.
 
 ## Building
 
