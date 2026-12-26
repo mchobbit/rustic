@@ -485,6 +485,12 @@ defaults stay stock rustic's, and BackOtter passes the options:
   tells a restore that its illumos ACLs are all there: the first build on
   that rustic_core has to be of this version. The repository format is
   unchanged. Nothing changed in rustic itself.
+- Since 0.12.0+backotter.12 (rustic_core 0.14.0+backotter.12):
+  `restore --clone-from` compares each clone with the backup. A file that
+  the directory has other contents for, or that can't be read there, is
+  written from the backup, and one warning says how many there were. The
+  help says so: by its word "compared", bko-holt's load tells this build
+  from an older one. The repository format is unchanged.
 
 ## Building
 
