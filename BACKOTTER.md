@@ -538,7 +538,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
   make it short, and `prune` then deleted packs in use (rustic_core's
   BACKOTTER.md). What a backup stores and a restore writes is as before.
   build-backotter.sh adds a compiler flag against a fault in Rust 1.95 to
-  1.99 ("Building", below).
+  1.99 (Rust issue 164297; "Building", below).
 
 ## Building
 
@@ -671,7 +671,8 @@ No script checks it: a build with a Rust no newer than 1.95 does
 (`RUSTUP_TOOLCHAIN=1.95.0 ./build-backotter.sh`), since cargo refuses a
 package that declares a newer Rust than the one that builds it, and what
 doesn't declare it doesn't compile. That goes for the platform it builds for.
-Rust 1.95 itself has a fault that the build must work around (below).
+Rust 1.95 itself has a fault that the build must work around (Rust issue
+164297, below).
 After a rebase, or after `cargo update`,
 build with such a Rust before the push. `cargo update` itself prefers
 releases that fit `rust-version`.
