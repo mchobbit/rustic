@@ -412,11 +412,9 @@ impl BackupCmd {
             .with_context(|| format!("error sanitizing source=s\"{:?}\"", source))?
             .merge();
 
-        // TODO: This check should not be done on PathList, but in the sources list directly
-        if let Some(path) = (source.len() == 1)
-            .then(|| source[0].to_string_lossy())
-            .as_ref()
-            .and_then(|source| source.strip_prefix("opendal:"))
+        if source.len() == 1
+                // TODO: This check should not be done on PathList, but in the sources list directly
+                && let Some(path) = source[0].to_string_lossy().strip_prefix("opendal:")
         {
             let source = OpenDALBackend::new(path, options)?.as_source(&backup_opts.excludes)?;
             Self::archive(repo, &backup_opts, ls, &source, snap, &[PathBuf::new()])?;
@@ -487,10 +485,11 @@ impl BackupCmd {
                 bail!("as-path only works with a single source!");
             }
             // merge Options from config file using as_path, if given
-            if let Some((path, idx)) = path.as_os_str().to_str().and_then(|path| {
-                let mut opts = snapshot_opts.iter();
-                Some((path, opts.position(|opt| opt.sources == vec![path])?))
-            }) {
+            if let Some(path) = path.as_os_str().to_str()
+                && let Some(idx) = snapshot_opts
+                    .iter()
+                    .position(|opt| opt.sources == vec![path])
+            {
                 info!("merging snapshot=\"{path}\" section from config file");
                 self.merge(snapshot_opts[idx].clone());
             }

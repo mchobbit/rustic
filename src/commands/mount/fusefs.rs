@@ -166,15 +166,13 @@ impl FilesystemMT for FuseFS {
         size: u32,
         callback: impl FnOnce(ResultSlice<'_>) -> CallbackResult,
     ) -> CallbackResult {
-        if let Ok(offset_usize) = usize::try_from(offset) {
-            if let Some(open_file) = self.open_files.read().unwrap().get(&fh) {
-                if let Ok(data) = self
-                    .repo
-                    .read_file_at(open_file, offset_usize, size as usize)
-                {
-                    return callback(Ok(&data));
-                }
-            }
+        if let Ok(offset_usize) = usize::try_from(offset)
+            && let Some(open_file) = self.open_files.read().unwrap().get(&fh)
+            && let Ok(data) = self
+                .repo
+                .read_file_at(open_file, offset_usize, size as usize)
+        {
+            return callback(Ok(&data));
         }
         callback(Err(libc::ENOSYS))
     }

@@ -238,7 +238,9 @@ impl SnapshotFilter {
     #[must_use]
     pub fn matches(&self, snapshot: &SnapshotFile) -> bool {
         #[cfg(feature = "rhai")]
-        if let Some(func) = self.filter_fn.as_ref().and_then(|f| string_to_fn(f)) {
+        if let Some(filter_fn) = &self.filter_fn
+            && let Some(func) = string_to_fn(filter_fn)
+        {
             match func.call::<bool>(snapshot) {
                 Ok(result) => {
                     if !result {
@@ -255,7 +257,9 @@ impl SnapshotFilter {
             }
         }
         #[cfg(feature = "jq")]
-        if let Some(jq) = self.filter_jq.as_ref().and_then(|f| string_to_jq(f)) {
+        if let Some(filter_jq) = &self.filter_jq
+            && let Some(jq) = string_to_jq(filter_jq)
+        {
             match jq.call(snapshot) {
                 Ok(result) => {
                     if !result {
