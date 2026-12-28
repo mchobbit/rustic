@@ -11,10 +11,12 @@ version=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
 # and rustic_backend (BACKOTTER.md, "Building"): after rustic_core's version
 # changes, cargo update -p rustic_core --precise SHA refreshes their pins.
 bko_core=0.14.0+backotter.18
-# Rust issue 164297: Rust 1.95.0 to 1.99.1 can silently make wrong code.  This
-# flag turns off the step that does it.  Every build gets it, whatever its
-# Rust.  When it may go: BACKOTTER.md, "The fault in Rust 1.95 to 1.99" (all
-# of BackOtter's builds: docs/rust-fault-164297.md in BackOtter's repository).
+# Rust issue 164297: every Rust before 1.100.0 that was looked at has a fault
+# that can silently make wrong code.  This flag turns off the step that does
+# it.  Every build gets it, whatever its Rust.  It may go only when rustc -vV
+# says LLVM 23.1.5 or newer on every builder: BACKOTTER.md, "The fault in Rust
+# before 1.100" (the whole story: docs/rust-fault-164297.md in BackOtter's
+# repository).
 UNROLL_FIX='-C llvm-args=-unroll-runtime=false'
 # Cargo ignores RUSTFLAGS when this is set, even to nothing.
 [[ -z ${CARGO_ENCODED_RUSTFLAGS+set} ]] || {
