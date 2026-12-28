@@ -7,9 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 version=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
 [[ $version == *+backotter.* ]] || { echo "build-backotter: version is '$version', not X.Y.Z+backotter.N" >&2; exit 1; }
-# The lock must pin BackOtter's rustic_core of this version, and its
-# walkdir (BACKOTTER.md, "Building"): after rustic_core's version changes,
-# cargo update -p rustic_core --precise SHA refreshes their pins.
+# The lock must pin BackOtter's rustic_core of this version, and its walkdir
+# and rustic_backend (BACKOTTER.md, "Building"): after rustic_core's version
+# changes, cargo update -p rustic_core --precise SHA refreshes their pins.
 bko_core=0.14.0+backotter.18
 locked() {  # the versions and sources Cargo.lock records for package $1, a line each
     awk -v name="$1" '$0 == "name = \"" name "\"" {p = 1; next}
@@ -29,12 +29,7 @@ walkdir_source=$(locked walkdir | cut -d' ' -f2)
 }
 backend_source=$(locked rustic_backend | cut -d' ' -f2)
 [[ $backend_source != registry+* ]] || {
-    echo "build-backotter: Cargo.lock pins crates.io's rustic_backend, which needs a newer Rust than 1.85, not rustic_core's: patch it as BACKOTTER.md says and run cargo update -p rustic_backend" >&2
-    exit 1
-}
-quick_xml_source=$(locked quick-xml | sed -n 's/^0\.39\.4 //p')
-[[ -n $quick_xml_source && $quick_xml_source != registry+* ]] || {
-    echo "build-backotter: Cargo.lock doesn't pin rustic_core's quick-xml 0.39.4, which has two security fixes that crates.io's lacks (${quick_xml_source:-no 0.39.4}): patch it as BACKOTTER.md says and run cargo update -p quick-xml@0.39.4" >&2
+    echo "build-backotter: Cargo.lock pins crates.io's rustic_backend, which lacks the fork's listing and 429 fixes, not rustic_core's: patch it as BACKOTTER.md says and run cargo update -p rustic_backend" >&2
     exit 1
 }
 targets=("$@")
