@@ -5494,7 +5494,7 @@ dependencies = [
 [[package]]
 name = "rustic_backend"
 version = "0.8.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#cdc703204bb495c6a862a12e8831127914e7556d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#61f8949733cdbc83ca30eaed77355fe80f75ff7a"
 dependencies = [
  "aho-corasick",
  "backon",
@@ -5534,7 +5534,7 @@ checksum = "fbcebf2228827bc4b61cb54dfd84cf43aacf06ca2dfe4c014b136a0e32b876e2"
 [[package]]
 name = "rustic_core"
 version = "0.14.0+backotter.18"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#cdc703204bb495c6a862a12e8831127914e7556d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#61f8949733cdbc83ca30eaed77355fe80f75ff7a"
 dependencies = [
  "aes256ctr_poly1305aes",
  "backon",
@@ -7150,7 +7150,7 @@ dependencies = [
 [[package]]
 name = "walkdir"
 version = "2.5.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#cdc703204bb495c6a862a12e8831127914e7556d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#61f8949733cdbc83ca30eaed77355fe80f75ff7a"
 dependencies = [
  "libc",
  "same-file",
