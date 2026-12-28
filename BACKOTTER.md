@@ -497,6 +497,13 @@ defaults stay stock rustic's, and BackOtter passes the options:
   (`fs.protected_regular`): "Permission denied", exit 1. It replaces the
   file.
   Nothing changed in rustic itself.
+- Since 0.12.0+backotter.14 (rustic_core 0.14.0+backotter.14): on FreeBSD
+  and MidnightBSD, a backup through a nullfs mount of ZFS before OpenZFS 2.4,
+  as a jail's, keeps a cleared archive flag; until then the file came back
+  with `uarch`. Snapshots made that way before don't have the flag, and the
+  first such backup after the upgrade writes the directories' tree blobs
+  again, no file data (rustic_core's BACKOTTER.md, `freebsd.file_flags`).
+  Nothing changed in rustic itself.
 
 ## Building
 
