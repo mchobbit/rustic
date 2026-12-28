@@ -29,9 +29,7 @@ impl SummaryMap {
     }
 
     pub fn node_summary(&self, node: &Node) -> Summary {
-        if let Some(id) = node.subtree
-            && let Some(summary) = self.0.get(&id)
-        {
+        if let Some(summary) = node.subtree.and_then(|id| self.0.get(&id)) {
             summary.summary
         } else {
             Summary::from_node(node)

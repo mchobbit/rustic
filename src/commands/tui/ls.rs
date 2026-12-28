@@ -171,9 +171,7 @@ impl<'a> Ls<'a> {
         for node in &self.tree.nodes {
             let mut node = node.clone();
             if node.is_dir() {
-                if let Some(id) = node.subtree
-                    && let Some(sum) = self.summary_map.get(&id)
-                {
+                if let Some(sum) = node.subtree.and_then(|id| self.summary_map.get(&id)) {
                     summary += sum.summary;
                     node.meta.size = sum.summary.size;
                 } else {
@@ -210,9 +208,7 @@ impl<'a> Ls<'a> {
     pub fn enter(&mut self) -> Result<()> {
         if let Some(idx) = self.table.widget.selected() {
             let node = &self.tree.nodes[idx];
-            if node.is_dir()
-                && let Some(subtree_id) = node.subtree
-            {
+            if let (true, Some(subtree_id)) = (node.is_dir(), node.subtree) {
                 self.path.push(node.name());
                 let tree = self.tree.clone();
                 let tree_id = self.tree_id;
@@ -327,14 +323,20 @@ impl<'a> ProcessEvent for Ls<'a> {
                     }
                     Char('v') => {
                         // viewing is not supported on cold repositories
-                        if self.repo.config().is_hot != Some(true)
-                            && let Some(node) = self.selected_node()
-                            && node.is_file()
-                            && let Ok(data) = self.repo.open_file(node)?.read_at(
-                                self.repo,
-                                0,
-                                node.meta.size.min(1_000_000).try_into().unwrap(),
-                            )
+                        if let Some((node, Ok(data))) = self
+                            .selected_node()
+                            .filter(|node| {
+                                self.repo.config().is_hot != Some(true) && node.is_file()
+                            })
+                            .map(|node| {
+                                let data = self.repo.open_file(node)?.read_at(
+                                    self.repo,
+                                    0,
+                                    node.meta.size.min(1_000_000).try_into().unwrap(),
+                                );
+                                anyhow::Ok((node, data))
+                            })
+                            .transpose()?
                         {
                             // viewing is only supported for text files
                             if let Ok(content) = String::from_utf8(data.to_vec()) {
