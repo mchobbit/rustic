@@ -11,6 +11,16 @@ version=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
 # and rustic_backend (BACKOTTER.md, "Building"): after rustic_core's version
 # changes, cargo update -p rustic_core --precise SHA refreshes their pins.
 bko_core=0.14.0+backotter.18
+# Rust issue 164297: Rust 1.95.0 to 1.99.1 can silently make wrong code.  This
+# flag turns off the step that does it.  Every build gets it, whatever its
+# Rust.  When it may go: BACKOTTER.md, "The fault in Rust 1.95 to 1.99" (all
+# of BackOtter's builds: docs/rust-fault-164297.md in BackOtter's repository).
+UNROLL_FIX='-C llvm-args=-unroll-runtime=false'
+# Cargo ignores RUSTFLAGS when this is set, even to nothing.
+[[ -z ${CARGO_ENCODED_RUSTFLAGS+set} ]] || {
+    echo "build-backotter: CARGO_ENCODED_RUSTFLAGS is set, so cargo would ignore RUSTFLAGS and the flag against Rust issue 164297; unset it and give your flags in RUSTFLAGS (BACKOTTER.md, \"Building\")" >&2
+    exit 1
+}
 locked() {  # the versions and sources Cargo.lock records for package $1, a line each
     awk -v name="$1" '$0 == "name = \"" name "\"" {p = 1; next}
         p && /^version = / {gsub(/"/, "", $3); v = $3}
@@ -79,11 +89,13 @@ for t in "${targets[@]}"; do
     # took 26% longer (round 23: 5.1 s, not 4.0 s, for a 35,000-path tree),
     # though with a sixth of the memory (0.2 GB, not 1.2 GB; BACKOTTER.md,
     # "Building").  *-linux-gnu targets are refused above.
-    flags=${RUSTFLAGS:-} features=()
+    flags="${RUSTFLAGS:+$RUSTFLAGS }$UNROLL_FIX" features=()
     [[ $t == *-linux-musl* ]] && features=(--features mimalloc)
     # Default features: not "release", which adds self-update, which would
     # replace this build with stock rustic.  Without PROJECT_VERSION, which
     # rustic's own build.sh sets from git describe, the version is Cargo's.
+    # The binary doesn't say which flags made it: print them for the caller.
+    echo "RUSTFLAGS for $t: $flags"
     env -u PROJECT_VERSION RUSTFLAGS="$flags" cargo build --release --locked --target "$t" "${features[@]}"
     if [[ $t == *-linux-* ]]; then
         # Not readelf | grep -q in the if: a readelf that failed, or one that

@@ -537,6 +537,8 @@ defaults stay stock rustic's, and BackOtter passes the options:
   error. With opendal 0.59.5's own, as .15 used it, one I/O error or 503 could
   make it short, and `prune` then deleted packs in use (rustic_core's
   BACKOTTER.md). What a backup stores and a restore writes is as before.
+  build-backotter.sh adds a compiler flag against a fault in Rust 1.95 to
+  1.99 ("Building", below).
 
 ## Building
 
@@ -577,6 +579,31 @@ the three entries of `[patch.crates-io]` at its paths (`crates/core`,
 Builds with rustic's default features, which leave out `self-update`, so
 there is no command to replace this build with stock rustic. Binaries go to
 `dist/`, named `rustic-backotter-VERSION-TARGET`.
+
+**Every build needs the flag `-C llvm-args=-unroll-runtime=false`.** Without
+it, Rust 1.95.0 to 1.99.1 can silently make a program that computes wrong
+results ("The fault in Rust 1.95 to 1.99", below). The script adds the flag
+to each build, after the flags you give in `RUSTFLAGS`. It prints the result
+before each build, so that you can keep it with the binary:
+
+    RUSTFLAGS for x86_64-unknown-linux-musl: -C llvm-args=-unroll-runtime=false
+
+The script stops if `CARGO_ENCODED_RUSTFLAGS` is set, even to nothing: cargo
+would then ignore `RUSTFLAGS`, and the flag with it.
+
+**A build without the script needs the flag too**: a build by hand, in a
+virtual machine, or for DragonFly with `-Zbuild-std`. Nothing adds it for you
+there:
+
+    RUSTFLAGS='-C llvm-args=-unroll-runtime=false' \
+        cargo build --release --locked --target TARGET
+
+Add `--features mimalloc` for a musl target. If you have other flags, put
+them in the same `RUSTFLAGS`. Don't put this one in a cargo config file:
+cargo ignores the `rustflags` there as soon as `RUSTFLAGS` is set. To check a
+build, run it with `cargo build -v`: each `rustc` line with
+`--target TARGET` must show the flag. Build scripts and procedural macros
+don't get it when `--target` is given. They run only during the build.
 
 Linux binaries are static, as BackOtter's restic is: a dynamic one needs
 `/lib64/ld-linux-x86-64.so.2` and a glibc at least as new as the one it was
@@ -644,6 +671,7 @@ No script checks it: a build with a Rust no newer than 1.95 does
 (`RUSTUP_TOOLCHAIN=1.95.0 ./build-backotter.sh`), since cargo refuses a
 package that declares a newer Rust than the one that builds it, and what
 doesn't declare it doesn't compile. That goes for the platform it builds for.
+Rust 1.95 itself has a fault that the build must work around (below).
 After a rebase, or after `cargo update`,
 build with such a Rust before the push. `cargo update` itself prefers
 releases that fit `rust-version`.
@@ -653,6 +681,54 @@ the same morning: no let chains, older releases of opendal, ratatui,
 dav-server, comfy-table, zip and others, and a check-msrv.sh. .18 undoes
 that. The advisories that those older releases opened again are closed with
 it.
+
+### The fault in Rust 1.95 to 1.99
+
+**What it is.** The compiler can silently make wrong code: no error, no
+warning, but a program that computes a wrong result or stops where it should
+not. It is [Rust issue 164297](https://github.com/rust-lang/rust/issues/164297).
+The cause is in LLVM, the part of the compiler that makes the machine code.
+LLVM "unrolls" loops: it does several rounds of a loop in one go, for speed.
+When the number of rounds is known only while the program runs, it can count
+the rounds left over wrongly.
+[LLVM pull request 234202](https://github.com/llvm/llvm-project/pull/234202)
+fixes it.
+
+**Which Rust versions have it.**
+
+| Rust              | the fault                                    |
+|-------------------|----------------------------------------------|
+| 1.94.1            | no (older ones were not looked at)           |
+| 1.95.0 to 1.99.1  | **yes**                                      |
+| 1.100.0 and later | no, fixed                                    |
+| a nightly         | yes, unless its LLVM has the fix             |
+
+nightly-2026-10-31 doesn't have the fix, though it calls itself 1.101.0.
+
+This comes from reading the source of Rust and LLVM. In tests on x86-64 the
+issue's example went wrong with 1.96.0 and with nightly-2026-10-31, and only
+with link-time optimisation set to `fat`, which this fork's release build
+uses. It came out right with 1.95.0 in every variant tried. That doesn't
+make 1.95.0 safe: the faulty code is in it.
+
+**What it means here.** rustic-bko has not been seen to give a wrong result
+because of it. But a backup program must not take that risk.
+
+**What we do.** `-C llvm-args=-unroll-runtime=false` turns off that kind of
+unrolling. It cured the example in both cases that went wrong. No loss of
+speed was measured in backups and restores. The script gives it to every
+build, also with a Rust that doesn't need it: it does no harm there, and a
+version number alone doesn't tell for a nightly. The flag doesn't reach C
+code (zstd, ring), nor the standard library that comes ready-made with Rust.
+
+**When it goes away.** Remove the flag when every rustic-bko build, on every
+platform, uses a Rust without the fault: 1.94.1, or a release from 1.100.0
+on, or a nightly whose LLVM has the fix. Building with 1.100.0 or
+later doesn't have to raise the Rust that the source needs, but which Rust
+builds the releases is the user's decision too. Then take `UNROLL_FIX` and
+the check of `CARGO_ENCODED_RUSTFLAGS` out of build-backotter.sh, and take
+out this section and what "Building" says about the flag. A search for
+`164297` and `unroll-runtime` finds every place.
 
 ## Base: rustic v0.12.0
 
