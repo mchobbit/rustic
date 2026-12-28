@@ -80,6 +80,7 @@ pub fn run_app<B: Backend, A, T>(terminal: Arc<RwLock<Terminal<B>>>, mut app: A)
 where
     A: Draw + ProcessEvent<Result = Result<T>>,
     T: TuiResult,
+    B::Error: Send + Sync + 'static,
 {
     loop {
         _ = terminal.write().unwrap().draw(|f| ui(f, &mut app))?;

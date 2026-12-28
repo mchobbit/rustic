@@ -10,7 +10,7 @@ version=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
 # The lock must pin BackOtter's rustic_core of this version, and its
 # walkdir (BACKOTTER.md, "Building"): after rustic_core's version changes,
 # cargo update -p rustic_core --precise SHA refreshes their pins.
-bko_core=0.14.0+backotter.17
+bko_core=0.14.0+backotter.18
 locked() {  # the versions and sources Cargo.lock records for package $1, a line each
     awk -v name="$1" '$0 == "name = \"" name "\"" {p = 1; next}
         p && /^version = / {gsub(/"/, "", $3); v = $3}

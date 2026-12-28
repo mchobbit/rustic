@@ -52,7 +52,7 @@ pub fn popup_input(
 ) -> PopUpInput {
     PopUp(WithBlock::new(
         TextInput::new(Some(text), initial, lines, true),
-        Block::bordered().title(title.into()),
+        Block::bordered().title(title),
     ))
 }
 
@@ -63,7 +63,7 @@ pub fn popup_scrollable_text(
 ) -> PopUpInput {
     PopUp(WithBlock::new(
         TextInput::new(None, text, lines, false),
-        Block::bordered().title(title.into()),
+        Block::bordered().title(title),
     ))
 }
 
@@ -71,7 +71,7 @@ pub type PopUpText = PopUp<WithBlock<SizedParagraph>>;
 pub fn popup_text(title: impl Into<Line<'static>>, text: Text<'static>) -> PopUpText {
     PopUp(WithBlock::new(
         SizedParagraph::new(text),
-        Block::bordered().title(title.into()),
+        Block::bordered().title(title),
     ))
 }
 
@@ -82,7 +82,7 @@ pub fn popup_table(
 ) -> PopUpTable {
     PopUp(WithBlock::new(
         SizedTable::new(content),
-        Block::bordered().title(title.into()),
+        Block::bordered().title(title),
     ))
 }
 
@@ -95,6 +95,6 @@ pub type PopUpGauge = PopUp<WithBlock<SizedGauge>>;
 pub fn popup_gauge(title: impl Into<Line<'static>>, text: Span<'static>, ratio: f64) -> PopUpGauge {
     PopUp(WithBlock::new(
         SizedGauge::new(text, ratio),
-        Block::bordered().title(title.into()),
+        Block::bordered().title(title),
     ))
 }
