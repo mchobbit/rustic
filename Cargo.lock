@@ -3563,7 +3563,7 @@ dependencies = [
 [[package]]
 name = "opendal-service-azdls"
 version = "0.57.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -3582,7 +3582,7 @@ dependencies = [
 [[package]]
 name = "opendal-service-azfile"
 version = "0.57.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "bytes",
  "http",
@@ -4556,7 +4556,7 @@ dependencies = [
 [[package]]
 name = "quick-xml"
 version = "0.39.4"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "memchr",
  "serde",
@@ -5323,7 +5323,7 @@ dependencies = [
 [[package]]
 name = "rustic_backend"
 version = "0.8.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "aho-corasick",
  "backon",
@@ -5362,7 +5362,7 @@ checksum = "fbcebf2228827bc4b61cb54dfd84cf43aacf06ca2dfe4c014b136a0e32b876e2"
 [[package]]
 name = "rustic_core"
 version = "0.14.0+backotter.16"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "aes256ctr_poly1305aes",
  "backon",
@@ -5420,7 +5420,7 @@ dependencies = [
 [[package]]
 name = "rustic_testing"
 version = "0.5.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "aho-corasick",
  "bytes",
@@ -6922,7 +6922,7 @@ dependencies = [
 [[package]]
 name = "walkdir"
 version = "2.5.0"
-source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#95f37fcaa9a142823c621b0eb44e85242ec27d8d"
+source = "git+https://github.com/mchobbit/rustic_core.git?branch=backotter#18d1c908927e58cfff9a038b6e6b03befc03cce3"
 dependencies = [
  "libc",
  "same-file",

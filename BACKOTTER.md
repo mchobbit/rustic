@@ -526,8 +526,8 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.16) and rustic_core's walkdir and
-rustic_backend (see BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml
+names (`bko_core`, now 0.14.0+backotter.16) and rustic_core's walkdir,
+rustic_backend and quick-xml 0.39.4 (see BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml
 takes them from rustic_core's `backotter` branch, and Cargo.lock pins a
 commit of it. After rustic_core's `backotter` branch moves:
 
@@ -629,8 +629,8 @@ Run it after every rebase and every change of a dependency, rustic_core's
 included, with Rust 1.85.1 from rustup and python3. Before a push a run on a
 Linux host has to pass, on one whose 1.85.1 has the musl target if there is
 one: a run on the Mac doesn't compile the Linux code, which is what ships
-(it says so), and only helps on the way there. It takes about a minute, and
-fails when
+(it says so, and exits 3, not 0), and only helps on the way there. It takes
+about a minute, and fails when
 
 - `rust-version` in Cargo.toml isn't 1.85;
 - a locked package of the binary, on any platform, declares a newer Rust;

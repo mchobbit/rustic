@@ -8,6 +8,9 @@
 #
 # Only the code for the targets named is compiled, so a run on a Mac says
 # nothing about the Linux code that ships.  Before a push, run it on Linux.
+#
+# Exit: 0 if all is well and a Linux target was among them; 3 if all is well
+# but none was; else another status.
 
 set -euo pipefail
 
@@ -80,5 +83,7 @@ for t in "${targets[@]}"; do
         --target "$t" ${features[@]+"${features[@]}"}
     echo "check-msrv: $t builds with Rust $toolchain"
 done
-[[ -n $linux ]] ||
-    echo "check-msrv: NOT CHECKED: the Linux code, which ships; run this on a Linux host before a push" >&2
+[[ -n $linux ]] || {
+    echo "check-msrv: NOT CHECKED: the Linux code, which ships; run this on a Linux host before a push (exit 3)" >&2
+    exit 3
+}
