@@ -27,6 +27,11 @@ walkdir_source=$(locked walkdir | cut -d' ' -f2)
     echo "build-backotter: Cargo.lock pins crates.io's walkdir, not rustic_core's: patch it as BACKOTTER.md says and run cargo update -p walkdir" >&2
     exit 1
 }
+backend_source=$(locked rustic_backend | cut -d' ' -f2)
+[[ $backend_source != registry+* ]] || {
+    echo "build-backotter: Cargo.lock pins crates.io's rustic_backend, which needs a newer Rust than 1.85, not rustic_core's: patch it as BACKOTTER.md says and run cargo update -p rustic_backend" >&2
+    exit 1
+}
 targets=("$@")
 # The musl target of a glibc Linux target: -linux-gnu becomes -linux-musl,
 # its ABI suffix kept (x86_64-unknown-linux-gnu -> x86_64-unknown-linux-musl,
