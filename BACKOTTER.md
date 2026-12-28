@@ -519,6 +519,14 @@ defaults stay stock rustic's, and BackOtter passes the options:
   an OpenDAL repository whole; until then it went on with what it had, and
   `prune` could take every pack for unused (rustic_core's BACKOTTER.md,
   "Upstream fixes taken on 0.14.0").
+- Since 0.12.0+backotter.17 (rustic_core 0.14.0+backotter.17): on illumos,
+  FreeBSD and NetBSD, `restore --exact` takes an ACL that the user may not
+  read for none again. If all else matches the snapshot, it leaves the file
+  untouched, without a warning. Since 0.12.0+backotter.2 on FreeBSD and
+  NetBSD, and since .15 on illumos, it warned and set the file's metadata
+  again, which could take the ACL off. A backup still warns about such an
+  ACL, and every other restore is as before. Nothing changed in rustic
+  itself.
 
 ## Building
 
