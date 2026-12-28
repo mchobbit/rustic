@@ -504,6 +504,14 @@ defaults stay stock rustic's, and BackOtter passes the options:
   first such backup after the upgrade writes the directories' tree blobs
   again, no file data (rustic_core's BACKOTTER.md, `freebsd.file_flags`).
   Nothing changed in rustic itself.
+- Since 0.12.0+backotter.15 (rustic_core 0.14.0+backotter.15): on illumos, a
+  backup warns about an ACL that it may not read (one that denies the user
+  `read_acl`), a file's or an extended attribute's, and counts it, so with
+  `--strict-exit` it exits 3; until then the snapshot said that the file had
+  no ACL, without a warning. A restore gives every error of a file's
+  attributes, not only the first: one that isn't counted could hide one that
+  is, and `--strict-exit` exit 0 (rustic_core's BACKOTTER.md, `illumos.acl`).
+  What a restore writes is as before. Nothing changed in rustic itself.
 
 ## Building
 
