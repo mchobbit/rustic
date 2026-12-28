@@ -9,7 +9,8 @@ than merged.
 ## What it adds
 
 - `[patch.crates-io]` in Cargo.toml, which swaps crates.io's rustic_core for
-  BackOtter's. Cargo.lock pins the exact commit.
+  BackOtter's, and, for Rust 1.85, its rustic_backend with opendal 0.57
+  ("Rust 1.85", below). Cargo.lock pins the exact commit.
 - Restoring `SNAP:subfolder` into a destination directory that is fresh
   gives it the subfolder's own metadata. Fresh means the restore creates
   it, or every entry found walking it (no symlink followed) is one of:
@@ -512,6 +513,12 @@ defaults stay stock rustic's, and BackOtter passes the options:
   attributes, not only the first: one that isn't counted could hide one that
   is, and `--strict-exit` exit 0 (rustic_core's BACKOTTER.md, `illumos.acl`).
   What a restore writes is as before. Nothing changed in rustic itself.
+- Since 0.12.0+backotter.16 (rustic_core 0.14.0+backotter.16): it builds with
+  Rust 1.85, Debian 13's ("Rust 1.85", below). What a backup stores and a
+  restore writes is as before. A command fails when it can't list a local or
+  an OpenDAL repository whole; until then it went on with what it had, and
+  `prune` could take every pack for unused (rustic_core's BACKOTTER.md,
+  "Upstream fixes taken on 0.14.0").
 
 ## Building
 
@@ -519,32 +526,39 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.15) and rustic_core's walkdir (see
-BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml takes both from
-rustic_core's `backotter` branch, and Cargo.lock pins a commit of it. After
-rustic_core's `backotter` branch moves:
+names (`bko_core`, now 0.14.0+backotter.16) and rustic_core's walkdir and
+rustic_backend (see BACKOTTER.md there). `[patch.crates-io]` in Cargo.toml
+takes them from rustic_core's `backotter` branch, and Cargo.lock pins a
+commit of it. After rustic_core's `backotter` branch moves:
 
 1. Run `cargo update -p rustic_core --precise SHA`, SHA being the commit
-   of rustic_core's `backotter` branch to take; walkdir's pin moves with
-   it (one git source). Without `--precise` cargo takes the branch's tip
-   on GitHub, which lacks commits not pushed yet. Until they are, let git
+   of rustic_core's `backotter` branch to take; the pins of walkdir and
+   the rest move with it (one git source). Without `--precise` cargo takes
+   the branch's tip on GitHub, which lacks commits not pushed yet. Until
+   they are, let git
    fetch them from a local clone of rustic_core, for this and for the
    build: `CARGO_NET_GIT_FETCH_WITH_CLI=true GIT_CONFIG_COUNT=1
    GIT_CONFIG_KEY_0=url.CLONE.insteadOf
    GIT_CONFIG_VALUE_0=https://github.com/mchobbit/rustic_core.git`.
 2. Check `git diff Cargo.lock`: only rustic-rs's version and the
-   rustic_core and walkdir entries should change. Revert anything else
-   cargo re-resolved (windows-sys and getrandom, for each of
-   0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .7),
+   rustic_core, walkdir, rustic_backend, rustic_testing,
+   opendal-service-azdls, opendal-service-azfile and quick-xml (0.39)
+   entries should change.
+   Revert anything else cargo re-resolved (windows-sys and getrandom, for
+   each of 0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .7;
+   itertools and the windows crates on .16's lock),
    and check that `cargo metadata --locked` takes the lock.
 3. Commit Cargo.lock.
 4. When rustic_core's version changes, change `bko_core` in
    build-backotter.sh to match.
+5. Run `./check-msrv.sh` on a Linux host, before the push ("Rust 1.85",
+   below).
 
 To build against a local copy of rustic_core instead (for tests), point
-both entries of `[patch.crates-io]` at its paths (`crates/core` and
-`vendor/walkdir`) and run `cargo update -p rustic_core -p walkdir`, in a
-copy of this repository.
+the entries of `[patch.crates-io]` at its paths (`crates/core`,
+`crates/backend`, `crates/testing`, `vendor/walkdir`, `vendor/quick-xml`
+and `vendor/opendal-service-*`) and run `cargo update -p rustic_core -p
+walkdir`, in a copy of this repository.
 
 Builds with rustic's default features, which leave out `self-update`, so
 there is no command to replace this build with stock rustic. Binaries go to
@@ -602,6 +616,65 @@ linker for DragonFly. It needs rustix 1.1.6 or later, which v0.12.0's own
 Cargo.lock has (on v0.11.4, whose lock had 1.1.4, the fork pinned it):
 1.1.4 wants source-specific multicast socket options for DragonFly that
 libc doesn't have there, and doesn't build.
+
+## Rust 1.85
+
+Since 0.12.0+backotter.16 rustic-bko builds with Rust 1.85, which Debian 13
+has (rustc 1.85.1; the user's decision, 2026-12-28). Upstream needs 1.91, as
+its README still says.
+
+    ./check-msrv.sh [TARGET ...]          # default: as build-backotter.sh
+
+Run it after every rebase and every change of a dependency, rustic_core's
+included, with Rust 1.85.1 from rustup and python3. Before a push a run on a
+Linux host has to pass, on one whose 1.85.1 has the musl target if there is
+one: a run on the Mac doesn't compile the Linux code, which is what ships
+(it says so), and only helps on the way there. It takes about a minute, and
+fails when
+
+- `rust-version` in Cargo.toml isn't 1.85;
+- a locked package of the binary, on any platform, declares a newer Rust;
+- the binary's code doesn't pass `cargo +1.85.1 check --locked`. That finds
+  the packages that need a newer Rust without saying so, but only in what is
+  compiled for that target. rustic_core's BACKOTTER.md, "Rust 1.85", says how
+  to look at the code for other systems.
+
+It runs 1.85.1's own rustc, whatever `RUSTC`, a wrapper or cargo's
+configuration say. It doesn't link anything. The build itself is
+build-backotter.sh's, with whatever Rust is the default;
+`RUSTUP_TOOLCHAIN=1.85.1 ./build-backotter.sh` builds with 1.85.1, whose
+target has to be there.
+
+What was done for it, besides what rustic_core's BACKOTTER.md says:
+
+- No let chains in the source, as there.
+- rustic_backend (with rustic_testing, for the tests), the two vendored
+  OpenDAL services and quick-xml 0.39 with two security fixes come from
+  rustic_core's `backotter` branch, not from crates.io: opendal is 0.57.
+- Limits in Cargo.toml, each marked `for Rust 1.85`: the TUI is on ratatui
+  0.29, tui-textarea 0.7 and crossterm 0.28, `webdav` on dav-server 0.8 and
+  tables on comfy-table 7.2.1, all as in rustic v0.10, and `dump`'s zip
+  archives on zip 7.3. No command and no option went. dav-server 0.8 gives
+  an entry's `getetag` without the quotes that RFC 4918 wants (its `ETag`
+  header has them); the other answers compared (PROPFIND, GET, HEAD, ranges,
+  OPTIONS, refused writes) are 0.12's.
+- In Cargo.lock only: human-panic 2.0.5 and what is in rustic_core's lock
+  too. cookie_store 0.22.0 is there for time 0.3.45 (self-update's).
+
+Two features that these builds leave out still need a newer Rust:
+`self-update` 1.88 (self_update 1.3.3), and `mount` 1.91 (fuse_mt 0.6.4,
+which doesn't declare it).
+
+Advisories that this opens again, as of 2026-12-28, besides those listed
+there (suppaftp, async-std, ctutils, serde_with; quick-xml's are fixed):
+
+- zip 7.3 (RUSTSEC-2026-0367 to -0369, -0429, -0545 to -0548): all in reading
+  or extracting archives. rustic only writes them.
+- time 0.3.45 (RUSTSEC-2026-0009): in its parser. dav-server only formats.
+- lru 0.12 (RUSTSEC-2026-0002, -0253): in `iter_mut` and `pop`, which
+  ratatui 0.29's layout cache doesn't call.
+- paste (RUSTSEC-2024-0436, ratatui's) and derivative (RUSTSEC-2024-0388,
+  dav-server's) are unmaintained; both are macros, at build time only.
 
 ## Base: rustic v0.12.0
 
@@ -680,10 +753,13 @@ new rustic uses, then:
     git fetch upstream --tags
     git rebase --onto vNEW vOLD backotter
     # set Cargo.toml's version to "NEW+backotter.1"
+    # keep the limits for Rust 1.85 in Cargo.toml ("Rust 1.85")
     cargo update -p rustic_core -p walkdir   # not --precise; see below
     # check that Cargo.lock names SHA, rustic_core's commit, for both, and
     # revert what else cargo re-resolved, as in "Building", step 2
     # set bko_core in build-backotter.sh to rustic_core's new version
+    ./check-msrv.sh                          # on a Linux host: must pass
+                                             # before the push
     git push --force-with-lease origin backotter
 
 In the rebase, take the new release's Cargo.lock where ours conflicts (a
@@ -695,7 +771,15 @@ moves, once the lock names the git source). So the block runs `cargo
 update -p rustic_core -p walkdir`, which takes the patch at the branch's
 tip: have rustic_core's `backotter` branch at SHA there, on GitHub or,
 until it is pushed, in the clone that `url.CLONE.insteadOf` names (the
-environment of "Building", step 1), and check that the lock names SHA.
+environment of "Building", step 1), and check that the lock names SHA. Where
+cargo keeps to GitHub's tip all the same (it asks GitHub whether the branch
+moved, and then doesn't fetch), put `rev = "SHA"` for `branch = "backotter"`
+in `[patch.crates-io]`, let cargo write the lock, and change both back
+(`?rev=SHA#` to `?branch=backotter#` in Cargo.lock).
+The other packages of `[patch.crates-io]` are to come from there too. What
+the release's lock has that declares a newer Rust than 1.85 goes back with
+`cargo update PACKAGE`, which the resolver keeps to 1.85, and what doesn't
+declare it, `check-msrv.sh` names.
 Then revert the rest of what cargo re-resolved, as in "Building" (for
 v0.12.0: windows-sys 0.61.2 to 0.52.0 and getrandom 0.3.4 to 0.4.3 in
 dependency lists), and check `cargo metadata --locked`.
