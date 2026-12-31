@@ -541,6 +541,22 @@ defaults stay stock rustic's, and BackOtter passes the options:
   build-backotter.sh adds a compiler flag against a fault in Rust before
   1.100 (Rust issue 164297; "Building", below). The script of .18 and older
   doesn't. Nothing changed in rustic itself.
+- Since 0.12.0+backotter.20 (rustic_core 0.14.0+backotter.19): over WebDAV,
+  OneDrive, WebHDFS, IPFS, Azure Files and Data Lake, a folder of the
+  repository that the server shows, but then says is "not found", is an
+  error, so `prune` stops. So is an entry that turns up in another folder, as
+  on a OneDrive drive that the server names by its ID. Until then such a
+  folder counted as empty or missing, and `prune` could delete packs in use.
+  The packs of a OneDrive repository in a folder with a space in its name are
+  listed now. Over FTP, a refusal that the server sends as a line of the
+  listing is an error, and so is a link in the place of a folder of packs.
+  Still open, among others: an FTP folder that the server refuses with
+  success and no lines looks empty, so see that `snapshots` lists every
+  snapshot before you run `prune` over FTP. On pcloud and yandex-disk a
+  folder that isn't found looks empty, too: don't run `prune` there. The
+  whole list is in rustic_core's BACKOTTER.md ("Upstream fixes taken on
+  0.14.0"). What a backup stores and a restore writes is as before. Nothing
+  changed in rustic itself.
 
 ## Building
 
@@ -548,7 +564,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.18) and rustic_core's walkdir and
+names (`bko_core`, now 0.14.0+backotter.19) and rustic_core's walkdir and
 rustic_backend (see BACKOTTER.md there), not crates.io's.
 `[patch.crates-io]` in Cargo.toml takes the three from rustic_core's
 `backotter` branch, and Cargo.lock pins a commit of it. rustic_backend has to
@@ -568,7 +584,7 @@ After rustic_core's `backotter` branch moves:
    rustic_core, walkdir and rustic_backend entries should change. Revert
    anything else cargo re-resolved (windows-sys and getrandom, for each of
    0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .7; windows-sys
-   for .18), and check that `cargo metadata --locked` takes the lock.
+   for .18 and .20), and check that `cargo metadata --locked` takes the lock.
 3. Commit Cargo.lock.
 4. When rustic_core's version changes, change `bko_core` in
    build-backotter.sh to match.
