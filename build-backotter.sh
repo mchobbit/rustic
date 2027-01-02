@@ -10,7 +10,7 @@ version=$(awk -F'"' '/^version = /{print $2; exit}' Cargo.toml)
 # The lock must pin BackOtter's rustic_core of this version, and its walkdir
 # and rustic_backend (BACKOTTER.md, "Building"): after rustic_core's version
 # changes, cargo update -p rustic_core --precise SHA refreshes their pins.
-bko_core=0.14.0+backotter.19
+bko_core=0.14.0+backotter.20
 # Rust issue 164297: every Rust before 1.100.0 that was looked at has a fault
 # that can silently make wrong code.  This flag turns off the step that does
 # it.  Every build gets it, whatever its Rust.  It may go only when rustc -vV

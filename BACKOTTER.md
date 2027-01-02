@@ -557,6 +557,13 @@ defaults stay stock rustic's, and BackOtter passes the options:
   whole list is in rustic_core's BACKOTTER.md ("Upstream fixes taken on
   0.14.0"). What a backup stores and a restore writes is as before. Nothing
   changed in rustic itself.
+- Since 0.12.0+backotter.21 (rustic_core 0.14.0+backotter.20): in
+  `backup --add-file PATH=FILE`, FILE can be a block device too. All its bytes
+  are stored as a regular file's, mode 0600 and root's. One that can't be read
+  whole is left out with an error, which is exit code 3 with the strict exit;
+  any other added file that can't be read still fails the backup. The option's
+  help says "block device", by which bko-backup and the stick know that it can.
+  The repository format is as before. Not tested yet.
 
 ## Building
 
@@ -564,7 +571,7 @@ defaults stay stock rustic's, and BackOtter passes the options:
                                           # musl on a glibc Linux
 
 It refuses to build unless Cargo.lock pins rustic_core at the version it
-names (`bko_core`, now 0.14.0+backotter.19) and rustic_core's walkdir and
+names (`bko_core`, now 0.14.0+backotter.20) and rustic_core's walkdir and
 rustic_backend (see BACKOTTER.md there), not crates.io's.
 `[patch.crates-io]` in Cargo.toml takes the three from rustic_core's
 `backotter` branch, and Cargo.lock pins a commit of it. rustic_backend has to
@@ -584,7 +591,7 @@ After rustic_core's `backotter` branch moves:
    rustic_core, walkdir and rustic_backend entries should change. Revert
    anything else cargo re-resolved (windows-sys and getrandom, for each of
    0.11.4+backotter.19 to .22 and for 0.12.0+backotter.1 to .7; windows-sys
-   for .18 and .20), and check that `cargo metadata --locked` takes the lock.
+   for .18, .20 and .21), and check that `cargo metadata --locked` takes the lock.
 3. Commit Cargo.lock.
 4. When rustic_core's version changes, change `bko_core` in
    build-backotter.sh to match.
