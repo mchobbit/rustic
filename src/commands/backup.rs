@@ -101,7 +101,9 @@ pub struct BackupCmd {
     /// paths, at PATH in the snapshot, with FILE's own metadata (can be
     /// specified multiple times). PATH must be below the snapshot's path
     /// (after --as-path) and not in the backup; missing directories on its
-    /// way are made with mode 0700. Not with stdin or --ls.
+    /// way are made with mode 0700. FILE can also be a block device: it is
+    /// read whole, and stored as a regular file of root's with mode 0600; one
+    /// that can't be read is left out with an error. Not with stdin or --ls.
     #[clap(long = "add-file", value_name = "PATH=FILE")]
     #[serde_as(as = "Vec<DisplayFromStr>")]
     #[merge(strategy=conflate::vec::append)]
